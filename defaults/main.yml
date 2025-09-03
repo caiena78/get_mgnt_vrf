@@ -1,0 +1,4 @@
+---
+mgntINT: "NOT_SET"
+vrf_name: "NOT_SET"
+get_mgnt_vrf_debug: true

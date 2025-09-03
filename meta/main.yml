@@ -1,0 +1,11 @@
+---
+galaxy_info:
+  license: MIT
+  min_ansible_version: "1.00"
+  role_name: get_mgnt_vrf
+  author: Chad Aiena
+  description: Ansible Role that gets the managment interface and vrf based on ansible_host value
+  company: Sapphire Health
+# collections: []
+# dependencies: []
+...

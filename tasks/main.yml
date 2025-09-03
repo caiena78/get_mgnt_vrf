@@ -1,0 +1,45 @@
+---  
+
+    - name: Gather interface facts
+      cisco.ios.ios_facts:
+        gather_subset:
+          - interfaces
+      when: ansible_net_interface is not defined
+
+    - name: Find Manament interface with IP {{ansible_host}}
+      set_fact:
+        mgntINT: "{{ item.key }}"
+      loop: "{{ ansible_net_interfaces | dict2items }}"
+      when: item.value.ipv4 is defined and item.value.ipv4 | selectattr('address', 'equalto', '{{ansible_host}}') | list | length > 0
+      
+
+    - name: Run show command to get interface config
+      ios_command:
+        commands:
+          - show run interface {{mgntINT}}
+      register: interface_output
+      when: 
+        - vrf_name is not defined or vrf_name == "NOT_SET"
+
+    - name: Extract VRF forwarding line
+      set_fact:
+        vrf_line: >-
+          {{
+            (interface_output.stdout_lines[0] | select("search", "^ vrf forwarding") | list | first)
+            if (interface_output.stdout_lines[0] | select("search", "^ vrf forwarding") | list | length > 0)
+            else "NOT_SET"
+          }}
+      when: vrf_name is not defined or vrf_name == "NOT_SET"
+
+    - name: Parse VRF name
+      set_fact:
+        vrf_name: >-
+          {{
+            vrf_line.split()[-1] if vrf_line != "NOT_SET" else "NOT_SET"
+          }}
+      when: vrf_line is defined
+
+    - name: Show VRF name
+      debug:
+        msg: "VRF name is {{ vrf_name }}"
+      when: get_mgnt_vrf_debug
