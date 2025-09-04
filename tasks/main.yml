@@ -39,7 +39,11 @@
           }}
       when: vrf_line is defined
 
+    
+
     - name: Show VRF name
       debug:
-        msg: "VRF name is {{ vrf_name }}"
+        msg: 
+          - "VRF name is {{ vrf_name }}"
+          - "Management interface is {{  mgntINT }}"
       when: get_mgnt_vrf_debug
